@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RantZone 😤 The Student Rant Wall</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #fffbf0;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --muted: #888;
+  --border: #e8e0d0;
+  --accent1: #ff6b35;
+  --accent2: #f7c59f;
+  --accent3: #efefd0;
+  --accent4: #004e89;
+  --accent5: #1a936f;
+  --red: #e63946;
+  --yellow: #ffd166;
+  --radius: 20px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(255,107,53,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(0,78,137,0.05) 0%, transparent 50%);
+}
+
+/* Top rainbow bar */
+.top-bar {
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    90deg, #ff6b35 0px, #ff6b35 10px,
+    #ffd166 10px, #ffd166 20px,
+    #004e89 20px, #004e89 30px,
+    #1a936f 30px, #1a936f 40px
+  );
+}
+
+.container { max-width: 820px; margin: 0 auto; padding: 24px 20px; }
+
+/* ── Header ── */
+header { text-align: center; padding: 36px 0 28px; }
+.logo {
+  font-family: 'Righteous', cursive;
+  font-size: 3.2rem;
+  color: var(--accent1);
+  letter-spacing: 1px;
+  line-height: 1;
+  text-shadow: 4px 4px 0px rgba(255,107,53,0.15);
+}
+.logo span { color: var(--accent4); }
+.tagline {
+  font-size: 0.95rem; font-weight: 600; color: var(--muted);
+  margin-top: 10px;
+  background: var(--accent3);
+  display: inline-block; padding: 5px 18px; border-radius: 50px;
+  border: 1.5px solid var(--border);
+}
+.rules-note {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff8e7; border: 1.5px solid var(--yellow);
+  border-radius: 12px; padding: 8px 16px; margin-top: 12px;
+  font-size: 0.82rem; font-weight: 700; color: #b8860b;
+}
+
+/* ── Stats ── */
+.stats-bar {
+  display: flex; gap: 12px; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 28px;
+}
+.stat-pill {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 50px; padding: 8px 20px;
+  font-size: 0.9rem; font-weight: 700;
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ── Form Card ── */
+.rant-form {
+  background: var(--card); border-radius: var(--radius);
+  border: 2px solid var(--border); box-shadow: var(--shadow);
+  padding: 28px; margin-bottom: 28px; position: relative; overflow: hidden;
+}
+.rant-form::before {
+  content: '😤'; position: absolute; right: 20px; top: 16px;
+  font-size: 2.5rem; opacity: 0.1; pointer-events: none;
+}
+.rant-form h2 {
+  font-family: 'Righteous', cursive;
+  font-size: 1.4rem; color: var(--accent1); margin-bottom: 20px;
+}
+.field-label {
+  display: block; font-size: 0.8rem; font-weight: 800;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 10px;
+}
+
+/* ── Category Grid ── */
+.cat-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 10px; margin-bottom: 22px;
+}
+.cat-btn {
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: 14px; padding: 12px 8px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 700;
+  color: var(--text); transition: all 0.2s; text-align: center; line-height: 1.5;
+}
+.cat-btn:hover { border-color: var(--accent1); transform: translateY(-2px); box-shadow: 0 4px 14px rgba(255,107,53,0.15); }
+.cat-btn.selected { background: var(--accent1); border-color: var(--accent1); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,53,0.3); }
+.cat-emoji { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+
+/* ── Textarea ── */
+.rant-textarea {
+  width: 100%; padding: 13px 16px; border-radius: 14px;
+  border: 2px solid var(--border); background: var(--bg);
+  font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+  color: var(--text); resize: none; outline: none;
+  transition: border-color 0.2s; min-height: 82px; margin-bottom: 4px;
+}
+.rant-textarea:focus { border-color: var(--accent1); }
+.rant-textarea::placeholder { color: var(--muted); }
+.char-count { text-align: right; font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-bottom: 18px; }
+.char-count.warn { color: var(--red); }
+
+/* ── Mood Row ── */
+.mood-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.mood-btn {
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: 50px; padding: 8px 16px; cursor: pointer;
+  font-size: 0.85rem; font-weight: 700; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif; color: var(--text);
+}
+.mood-btn:hover { border-color: var(--accent1); }
+.mood-btn.selected { background: var(--yellow); border-color: #e6b800; color: #5a4000; }
+
+/* ── Submit ── */
+.submit-btn {
+  background: var(--accent1); color: #fff; border: none;
+  border-radius: 50px; padding: 14px 36px;
+  font-family: 'Righteous', cursive; font-size: 1.05rem; letter-spacing: 0.5px;
+  cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 4px 20px rgba(255,107,53,0.4);
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,107,53,0.5); }
+.submit-btn:active { transform: scale(0.97); }
+
+/* ── Filter / Sort ── */
+.filter-bar, .sort-bar {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 14px; align-items: center;
+}
+.bar-label {
+  font-size: 0.78rem; font-weight: 800; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.filter-btn, .sort-btn {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 50px; padding: 6px 14px; cursor: pointer;
+  font-size: 0.8rem; font-weight: 700; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.filter-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+.filter-btn.active { background: var(--accent4); border-color: var(--accent4); color: #fff; }
+.sort-btn:hover { border-color: var(--accent5); color: var(--accent5); }
+.sort-btn.active { background: var(--accent5); border-color: var(--accent5); color: #fff; }
+
+/* ── Rant Cards ── */
+.rants-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+
+.rant-card {
+  background: var(--card); border-radius: var(--radius);
+  border: 1.5px solid var(--border); box-shadow: var(--shadow);
+  padding: 20px 22px 20px 26px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: cardIn 0.35s ease;
+  position: relative; overflow: hidden;
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+.rant-card:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(0,0,0,0.1); }
+
+/* Left color stripe */
+.rant-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:4px 0 0 4px;
+}
+.s0::before{background:#ff6b35;} .s1::before{background:#004e89;}
+.s2::before{background:#1a936f;} .s3::before{background:#ffd166;}
+.s4::before{background:#e63946;} .s5::before{background:#9b5de5;}
+.s6::before{background:#f15bb5;} .s7::before{background:#00bbf9;}
+
+.rant-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px; margin-bottom: 12px;
+}
+.rant-cat-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 50px; padding: 4px 12px;
+  font-size: 0.78rem; font-weight: 800;
+}
+.trending-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #fff3e0; border: 1.5px solid #ffb74d;
+  border-radius: 50px; padding: 3px 10px;
+  font-size: 0.72rem; font-weight: 800; color: #e65100;
+}
+.rant-mood { font-size: 1.4rem; flex-shrink: 0; }
+.rant-text { font-size: 1rem; font-weight: 600; line-height: 1.65; margin-bottom: 16px; }
+.rant-bottom {
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.reactions { display: flex; gap: 6px; flex-wrap: wrap; }
+.react-btn {
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 50px; padding: 5px 11px; cursor: pointer;
+  font-size: 0.85rem; font-weight: 800; transition: all 0.2s;
+  display: flex; align-items: center; gap: 4px;
+  font-family: 'DM Sans', sans-serif; color: var(--text);
+}
+.react-btn:hover { transform: scale(1.1); border-color: var(--accent1); }
+.react-btn.reacted { background: var(--accent3); border-color: var(--accent5); }
+.react-count { font-size: 0.75rem; color: var(--muted); }
+
+.rant-meta { display: flex; align-items: center; gap: 10px; }
+.rant-time { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+/* ── Delete Button ── */
+.delete-btn {
+  background: none; border: 1.5px solid #ffcdd2;
+  border-radius: 50px; padding: 4px 12px; cursor: pointer;
+  font-size: 0.78rem; font-weight: 800; color: #e57373;
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.delete-btn:hover { background: #ffebee; border-color: var(--red); color: var(--red); transform: scale(1.05); }
+
+/* ── Confirm Popup ── */
+.confirm-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 10000; display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+.confirm-box {
+  background: var(--card); border-radius: var(--radius);
+  padding: 32px 28px; max-width: 340px; width: 90%;
+  text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  border: 1.5px solid var(--border);
+  animation: popIn 0.25s cubic-bezier(.4,0,.2,1);
+}
+@keyframes popIn { from{transform:scale(0.85);opacity:0;} to{transform:scale(1);opacity:1;} }
+.confirm-box .cb-icon { font-size: 2.8rem; margin-bottom: 12px; }
+.confirm-box h3 { font-family: 'Righteous', cursive; font-size: 1.3rem; margin-bottom: 8px; }
+.confirm-box p { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-bottom: 24px; line-height: 1.5; }
+.confirm-btns { display: flex; gap: 10px; justify-content: center; }
+.btn-cancel {
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 50px; padding: 10px 22px; cursor: pointer;
+  font-weight: 800; font-size: 0.88rem;
+  font-family: 'DM Sans', sans-serif; color: var(--muted); transition: all 0.2s;
+}
+.btn-cancel:hover { border-color: var(--muted); color: var(--text); }
+.btn-del-confirm {
+  background: var(--red); border: none; border-radius: 50px;
+  padding: 10px 22px; cursor: pointer; font-weight: 800; font-size: 0.88rem;
+  font-family: 'DM Sans', sans-serif; color: #fff; transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(230,57,70,0.35);
+}
+.btn-del-confirm:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(230,57,70,0.5); }
+
+/* ── Empty ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty .icon { font-size: 4rem; margin-bottom: 14px; }
+.empty p { font-size: 1rem; font-weight: 700; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--accent1); color: #fff;
+  padding: 13px 28px; border-radius: 50px;
+  font-weight: 800; font-size: 0.95rem; z-index: 9999;
+  transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 8px 30px rgba(255,107,53,0.45);
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Confetti ── */
+#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9998; }
+
+/* ── Footer ── */
+.footer { text-align: center; padding: 36px 20px 28px; }
+.footer-inner {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 50px; padding: 12px 28px; box-shadow: var(--shadow);
+  font-size: 0.9rem; font-weight: 700; color: var(--muted);
+}
+.footer-name {
+  font-family: 'Righteous', cursive;
+  color: var(--accent1); font-size: 1rem; letter-spacing: 0.5px;
+}
+
+@media(max-width:600px) {
+  .logo { font-size: 2.3rem; }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .rant-card { padding: 18px 16px 18px 20px; }
+  .confirm-box { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"></div>
+<div class="top-bar"></div>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">Rant<span>Zone</span> 😤</div>
+    <div class="tagline">The totally safe, totally relatable student rant wall</div>
+    <br/>
+    <div class="rules-note">⚡ No people. No names. Just vibes. Keep it fun!</div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-pill">😤 <span id="stat-total">0</span> Rants</div>
+    <div class="stat-pill">🔥 <span id="stat-today">0</span> Today</div>
+    <div class="stat-pill">😂 <span id="stat-reactions">0</span> Reactions</div>
+  </div>
+
+  <!-- Rant Form -->
+  <div class="rant-form">
+    <h2>Drop Your Rant 😤</h2>
+
+    <span class="field-label">Pick a Category</span>
+    <div class="cat-grid" id="cat-grid"></div>
+
+    <span class="field-label">Your Rant (optional — add your own words!)</span>
+    <textarea class="rant-textarea" id="rant-text"
+      placeholder="e.g. Why does the WiFi die exactly when the assignment is due? 😭"
+      maxlength="200" oninput="updateChar()"></textarea>
+    <div class="char-count" id="char-count">0 / 200</div>
+
+    <span class="field-label">Your Mood Right Now</span>
+    <div class="mood-row" id="mood-row"></div>
+
+    <button class="submit-btn" onclick="postRant()">💢 POST MY RANT</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <span class="bar-label">Filter:</span>
+    <button class="filter-btn active" id="filter-all" onclick="setFilter('all',this)">All 🗂️</button>
+    <div id="filter-btns"></div>
+  </div>
+
+  <!-- Sort -->
+  <div class="sort-bar">
+    <span class="bar-label">Sort:</span>
+    <button class="sort-btn active" id="sort-new" onclick="setSort('new',this)">🆕 Newest</button>
+    <button class="sort-btn" id="sort-top" onclick="setSort('top',this)">🔥 Most Reacted</button>
+  </div>
+
+  <!-- Rants -->
+  <div class="rants-grid" id="rants-grid"></div>
+
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    Built with 💛 by <span class="footer-name">Jasmeet Kaur</span> 😉
+  </div>
+</footer>
+
+<script>
+
+// ── Data ────────────────────────────────────────────────────
+var CATEGORIES = [
+  { emoji:'📶', label:'College WiFi',          color:0 },
+  { emoji:'⏰', label:'Early Lectures',         color:1 },
+  { emoji:'📝', label:'Last Min Assignments',   color:2 },
+  { emoji:'🍕', label:'Canteen Food',           color:3 },
+  { emoji:'📊', label:'Attendance Rules',       color:4 },
+  { emoji:'💤', label:'Boring Classes',         color:5 },
+  { emoji:'🖨️', label:'Printer Never Works',   color:6 },
+  { emoji:'📚', label:'Too Much Syllabus',      color:7 },
+  { emoji:'💡', label:'Power Cuts',             color:0 },
+  { emoji:'🧑‍💻', label:'Projector Issues',   color:1 },
+  { emoji:'📅', label:'Surprise Tests',         color:2 },
+  { emoji:'🚌', label:'College Bus',            color:3 },
+];
+
+var MOODS = [
+  '😤 Frustrated', '😭 Crying', '💀 Dead Inside',
+  '😂 Laughing At Pain', '🤯 Mind Blown', '😴 Sleepy'
+];
+
+var TEMPLATES = {
+  'College WiFi':         ['WiFi drops right when submitting the assignment 😭','Buffering since 2023 fr 💀','Connected but no internet. Classic.','5 bars. 0 internet. Impressive honestly.'],
+  'Early Lectures':       ['8am lecture should be illegal 😤','Who decided 8am was a good idea??','Half asleep, full attendance 💀','My brain does not boot before 10am'],
+  'Last Min Assignments': ['Due at midnight. Started at 11:45. 😭','Assignment given Monday due Tuesday 😤','10 pages overnight. No problem apparently.','Ctrl C Ctrl V is a valid study skill 🤯'],
+  'Canteen Food':         ['Canteen samosa has been the same since 2018 💀','Rs 50 for something unidentifiable 🤯','The chai hits different when desperate tho 😂','Water tastes like sadness 😭'],
+  'Attendance Rules':     ['75% attendance or fail. Peak comedy. 😤','Present sir (mentally absent) 💀','Attendance beats understanding apparently 😭','Bunk one class, regret forever 🤯'],
+  'Boring Classes':       ['Sir reads the slides we can literally see 😴','1 hour lecture = 1 WhatsApp message 💀','Copying notes without understanding since day 1 😭','The fan noise is more engaging ngl 😂'],
+  'Printer Never Works':  ['Printer works at home. College: 💀','Out of ink 5 mins before submission 😭','Print shop uncle is the real MVP 🤯','Why is there ONE printer for 500 students 😤'],
+  'Too Much Syllabus':    ['5 subjects 10 units each. We survive. 💀','Syllabus: 500 pages. Exam: tomorrow. 😭','Still on unit 1. Exam is on unit 5. 🤯','Who wrote this syllabus and are they okay 😤'],
+  'Power Cuts':           ['Power cut during online exam 😭 Classic.','AC off. 40C. Peak productivity. 💀','Saved document? No. Power cut? Yes. 🤯','Generator off. Patience also off. 😤'],
+  'Projector Issues':     ['15 mins connecting laptop. Every. Time. 💀','Projector works fine until presentation day 😭','HDMI not detected. Lesson not delivered. 😂','Sir it is not working... tried turning it off? 😤'],
+  'Surprise Tests':       ['Surprise test on last semester chapter 😭','No notice. Full marks expected. 💀','I ate breakfast thinking today was safe 😤','Surprise test = teacher forgot the plan 😂'],
+  'College Bus':          ['Bus leaves at 7:55. Class at 8. We run. 😤','Standing 45 mins. Spine disintegrating. 💀','Bus is early on days you are late. Always. 😭','AC bus: AC is off, obviously. 😂'],
+};
+
+var REACTIONS = ['😭','😂','💀','🤣','🔥','💯'];
+
+var selectedCat  = null;
+var selectedMood = null;
+var currentFilter = 'all';
+var currentSort   = 'new';
+
+// ── Storage ─────────────────────────────────────────────────
+function getRants() {
+  try { return JSON.parse(localStorage.getItem('rz_rants') || '[]'); }
+  catch(e) { return []; }
+}
+function saveRants(r) { localStorage.setItem('rz_rants', JSON.stringify(r)); }
+function getReacted(id) {
+  try { return JSON.parse(localStorage.getItem('rz_reacted_' + id) || '[]'); }
+  catch(e) { return []; }
+}
+function setReacted(id, arr) { localStorage.setItem('rz_reacted_' + id, JSON.stringify(arr)); }
+
+// ── Build Category Grid ──────────────────────────────────────
+function buildCatGrid() {
+  var grid = document.getElementById('cat-grid');
+  grid.innerHTML = '';
+  CATEGORIES.forEach(function(cat, i) {
+    var btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.innerHTML = '<span class="cat-emoji">' + cat.emoji + '</span>' + cat.label;
+    btn.onclick = function() {
+      selectedCat = i;
+      document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+    };
+    grid.appendChild(btn);
+  });
+}
+
+// ── Build Mood Row ───────────────────────────────────────────
+function buildMoods() {
+  var row = document.getElementById('mood-row');
+  row.innerHTML = '';
+  MOODS.forEach(function(mood) {
+    var btn = document.createElement('button');
+    btn.className = 'mood-btn';
+    btn.textContent = mood;
+    btn.onclick = function() {
+      selectedMood = mood;
+      document.querySelectorAll('.mood-btn').forEach(function(b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+    };
+    row.appendChild(btn);
+  });
+}
+
+// ── Build Filter Buttons ─────────────────────────────────────
+function buildFilterBtns() {
+  var wrap = document.getElementById('filter-btns');
+  wrap.innerHTML = '';
+  CATEGORIES.forEach(function(cat) {
+    var btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.textContent = cat.emoji + ' ' + cat.label;
+    btn.onclick = function() { setFilter(cat.label, btn); };
+    wrap.appendChild(btn);
+  });
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderRants();
+}
+
+function setSort(s, btn) {
+  currentSort = s;
+  document.querySelectorAll('.sort-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderRants();
+}
+
+function updateChar() {
+  var len = document.getElementById('rant-text').value.length;
+  var cc  = document.getElementById('char-count');
+  cc.textContent = len + ' / 200';
+  cc.classList.toggle('warn', len > 170);
+}
+
+// ── Post Rant ────────────────────────────────────────────────
+function postRant() {
+  if (selectedCat === null) { toast('😤 Pick a category first!'); return; }
+  var cat        = CATEGORIES[selectedCat];
+  var customText = document.getElementById('rant-text').value.trim();
+  var templates  = TEMPLATES[cat.label] || [];
+  var rantText   = customText || templates[Math.floor(Math.random() * templates.length)] || 'This needs to change! ' + cat.emoji;
+  var mood       = selectedMood || MOODS[Math.floor(Math.random() * MOODS.length)];
+  var reactions  = {};
+  REACTIONS.forEach(function(r) { reactions[r] = 0; });
+
+  var rant = {
+    id:        'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    cat:       cat.label,
+    catEmoji:  cat.emoji,
+    catColor:  cat.color,
+    text:      rantText,
+    mood:      mood,
+    reactions: reactions,
+    createdAt: Date.now(),
+    mine:      true
+  };
+
+  var rants = getRants();
+  rants.unshift(rant);
+  saveRants(rants);
+
+  // Reset form
+  selectedCat  = null;
+  selectedMood = null;
+  document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('selected'); });
+  document.querySelectorAll('.mood-btn').forEach(function(b) { b.classList.remove('selected'); });
+  document.getElementById('rant-text').value = '';
+  updateChar();
+
+  toast('💢 Rant posted! You are not alone 😂');
+  popConfetti();
+  renderRants();
+  updateStats();
+}
+
+// ── Render All Rants ─────────────────────────────────────────
+function renderRants() {
+  var rants = getRants();
+
+  if (currentFilter !== 'all') {
+    rants = rants.filter(function(r) { return r.cat === currentFilter; });
+  }
+  if (currentSort === 'top') {
+    rants = rants.slice().sort(function(a, b) {
+      var ta = Object.values(a.reactions || {}).reduce(function(x,y){return x+y;}, 0);
+      var tb = Object.values(b.reactions || {}).reduce(function(x,y){return x+y;}, 0);
+      return tb - ta;
+    });
+  }
+
+  var grid = document.getElementById('rants-grid');
+  if (!rants.length) {
+    grid.innerHTML = '<div class="empty"><div class="icon">🦗</div><p>No rants here yet. Be the first to rant!</p></div>';
+    return;
+  }
+  grid.innerHTML = '';
+  rants.forEach(function(rant) { grid.appendChild(buildCard(rant)); });
+}
+
+// ── Build Single Card ────────────────────────────────────────
+function buildCard(rant) {
+  var div = document.createElement('div');
+  div.className = 'rant-card s' + (rant.catColor % 8);
+  div.id = 'card-' + rant.id;
+
+  var totalReacts = Object.values(rant.reactions || {}).reduce(function(a,b){return a+b;}, 0);
+  var isTrending  = totalReacts >= 5;
+  var reacted     = getReacted(rant.id);
+  var timeAgo     = getTimeAgo(rant.createdAt);
+
+  // Reactions HTML
+  var reactHTML = REACTIONS.map(function(r) {
+    var count      = (rant.reactions || {})[r] || 0;
+    var isReacted  = reacted.indexOf(r) !== -1;
+    return '<button class="react-btn' + (isReacted ? ' reacted' : '') + '" onclick="addReaction(\'' + rant.id + '\',\'' + r + '\')">'
+      + r + ' <span class="react-count">' + count + '</span></button>';
+  }).join('');
+
+  // Delete button — only on rants marked mine:true
+  var deleteHTML = '<button class="delete-btn" onclick="askDelete(\'' + rant.id + '\')">🗑️ Delete</button>';
+
+  div.innerHTML =
+    '<div class="rant-top">'
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+        + '<span class="rant-cat-badge">' + rant.catEmoji + ' ' + rant.cat + '</span>'
+        + (isTrending ? '<span class="trending-badge">🔥 Trending</span>' : '')
+      + '</div>'
+      + '<span class="rant-mood">' + rant.mood.split(' ')[0] + '</span>'
+    + '</div>'
+    + '<div class="rant-text">' + escHtml(rant.text) + '</div>'
+    + '<div class="rant-bottom">'
+      + '<div class="reactions">' + reactHTML + '</div>'
+      + '<div class="rant-meta">'
+        + '<span class="rant-time">' + timeAgo + '</span>'
+        + deleteHTML
+      + '</div>'
+    + '</div>';
+
+  return div;
+}
+
+// ── Reactions ────────────────────────────────────────────────
+function addReaction(id, emoji) {
+  var rants = getRants();
+  var rant  = rants.find(function(r) { return r.id === id; });
+  if (!rant) return;
+  var reacted = getReacted(id);
+  if (reacted.indexOf(emoji) !== -1) {
+    rant.reactions[emoji] = Math.max(0, (rant.reactions[emoji] || 0) - 1);
+    reacted = reacted.filter(function(r) { return r !== emoji; });
+  } else {
+    rant.reactions[emoji] = (rant.reactions[emoji] || 0) + 1;
+    reacted.push(emoji);
+  }
+  setReacted(id, reacted);
+  saveRants(rants);
+  renderRants();
+  updateStats();
+}
+
+// ── Delete ───────────────────────────────────────────────────
+var pendingDeleteId = null;
+
+function askDelete(id) {
+  pendingDeleteId = id;
+  var overlay = document.createElement('div');
+  overlay.className = 'confirm-overlay';
+  overlay.id = 'confirm-overlay';
+  overlay.innerHTML =
+    '<div class="confirm-box">'
+      + '<div class="cb-icon">🗑️</div>'
+      + '<h3>Delete this rant?</h3>'
+      + '<p>This cannot be undone.<br/>Your rant will be gone forever!</p>'
+      + '<div class="confirm-btns">'
+        + '<button class="btn-cancel" onclick="closeConfirm()">Nah, keep it</button>'
+        + '<button class="btn-del-confirm" onclick="doDelete()">Yeah, delete</button>'
+      + '</div>'
+    + '</div>';
+  overlay.onclick = function(e) { if (e.target === overlay) closeConfirm(); };
+  document.body.appendChild(overlay);
+}
+
+function closeConfirm() {
+  var el = document.getElementById('confirm-overlay');
+  if (el) el.remove();
+  pendingDeleteId = null;
+}
+
+function doDelete() {
+  if (!pendingDeleteId) return;
+  var rants = getRants().filter(function(r) { return r.id !== pendingDeleteId; });
+  saveRants(rants);
+  localStorage.removeItem('rz_reacted_' + pendingDeleteId);
+  closeConfirm();
+  toast('🗑️ Rant deleted!');
+  renderRants();
+  updateStats();
+}
+
+// ── Stats ────────────────────────────────────────────────────
+function updateStats() {
+  var rants = getRants();
+  var today = rants.filter(function(r) { return Date.now() - r.createdAt < 86400000; }).length;
+  var totalR = rants.reduce(function(acc, r) {
+    return acc + Object.values(r.reactions || {}).reduce(function(a,b){return a+b;}, 0);
+  }, 0);
+  document.getElementById('stat-total').textContent    = rants.length;
+  document.getElementById('stat-today').textContent    = today;
+  document.getElementById('stat-reactions').textContent = totalR;
+}
+
+// ── Helpers ──────────────────────────────────────────────────
+function getTimeAgo(ts) {
+  var s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60)    return 'just now';
+  if (s < 3600)  return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  return Math.floor(s / 86400) + 'd ago';
+}
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+// ── Confetti ─────────────────────────────────────────────────
+function popConfetti() {
+  var canvas = document.getElementById('confetti-canvas');
+  var ctx    = canvas.getContext('2d');
+  canvas.width  = innerWidth;
+  canvas.height = innerHeight;
+  var cols = ['#ff6b35','#f7c59f','#004e89','#ffd166','#1a936f','#e63946','#9b5de5','#00bbf9'];
+  var pieces = [];
+  for (var k = 0; k < 130; k++) {
+    pieces.push({
+      x: Math.random() * canvas.width, y: -10,
+      w: Math.random() * 13 + 4, h: Math.random() * 6 + 3,
+      r: Math.random() * Math.PI * 2, dr: (Math.random() - .5) * .22,
+      dy: Math.random() * 4.5 + 2, dx: (Math.random() - .5) * 2.5,
+      color: cols[Math.floor(Math.random() * cols.length)], alpha: 1
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var alive = false;
+    pieces.forEach(function(p) {
+      if (p.alpha <= 0) return;
+      alive = true;
+      ctx.save(); ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+      p.x += p.dx; p.y += p.dy; p.r += p.dr; p.alpha -= 0.014;
+    });
+    if (alive) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+// ── Seed Sample Rants ────────────────────────────────────────
+function seedRants() {
+  if (getRants().length > 0) return;
+  var samples = [
+    { ci:0, text:'WiFi drops right when submitting the assignment 😭', mood:'💀 Dead Inside', ago:300000 },
+    { ci:4, text:'75% attendance or fail. Peak comedy. 😤', mood:'😤 Frustrated', ago:700000 },
+    { ci:1, text:'8am lecture should be illegal 😤', mood:'😴 Sleepy', ago:1100000 },
+    { ci:2, text:'Due at midnight. Started at 11:45. 😭', mood:'😂 Laughing At Pain', ago:1500000 },
+    { ci:3, text:'Canteen samosa has been the same since 2018 💀', mood:'😂 Laughing At Pain', ago:2000000 },
+  ];
+  var rants = samples.map(function(s) {
+    var cat = CATEGORIES[s.ci];
+    var reactions = {};
+    REACTIONS.forEach(function(r) { reactions[r] = Math.floor(Math.random() * 7); });
+    return {
+      id: 'seed_' + Math.random().toString(36).slice(2, 8),
+      cat: cat.label, catEmoji: cat.emoji, catColor: cat.color,
+      text: s.text, mood: s.mood, reactions: reactions,
+      createdAt: Date.now() - s.ago,
+      mine: true
+    };
+  });
+  saveRants(rants);
+}
+
+// ── Init ─────────────────────────────────────────────────────
+// Clear old seeded rants so fresh mine:true seeds load
+(function(){
+  var rants = getRants();
+  var hasOldSeeds = rants.some(function(r){ return r.id.indexOf('seed_')===0 && !r.mine; });
+  if(hasOldSeeds){ localStorage.removeItem('rz_rants'); }
+})();
+buildCatGrid();
+buildMoods();
+buildFilterBtns();
+seedRants();
+renderRants();
+updateStats();
+
+</script>
+</body>
+</html>
